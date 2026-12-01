@@ -852,10 +852,19 @@ namespace LostAndFound.Cases
             if (screenWidth <= 0f || screenHeight <= 0f)
                 return;
 
-            // In the office artwork, the front counter starts near Y=865
-            // of the 1920x1080 design. Characters continue behind it.
-            float counterTop = Mathf.Clamp(
-                R(0, 865, 1, 1, scale).y, 0f, screenHeight);
+            // The front edge of the desk is painted at about 80.3% of the
+            // original background image height (measured from the top).
+            // Do NOT use MobileLayout.R here: UI scaling has a minimum scale,
+            // and the Game view can be zoomed/maximized independently.
+            // Convert the artwork coordinate through the same centered
+            // ScaleAndCrop transform used by DrawOffice().
+            const float deskTopInArtwork = 0.803f;
+            float sourceAspect = (float)officeBackground.width / officeBackground.height;
+            float targetAspect = screenWidth / screenHeight;
+            float visibleSourceHeight = Mathf.Min(1f, sourceAspect / targetAspect);
+            float croppedTop = (1f - visibleSourceHeight) * 0.5f;
+            float deskFractionOnScreen = (deskTopInArtwork - croppedTop) / visibleSourceHeight;
+            float counterTop = Mathf.Clamp01(deskFractionOnScreen) * screenHeight;
             float foregroundHeight = screenHeight - counterTop;
             if (foregroundHeight <= 0f)
                 return;
