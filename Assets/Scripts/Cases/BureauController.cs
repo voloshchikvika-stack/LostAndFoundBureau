@@ -643,6 +643,9 @@ namespace LostAndFound.Cases
             }
 
             DrawClient(scale);
+            // Restore the foreground desk over the visitor's lower body.
+            // This keeps every client standing naturally behind the counter.
+            DrawForegroundDesk(scale);
 
             // The reaction is its own screen, not a layer on top of the answer sheet.
             if (reactionVisible)
@@ -801,12 +804,11 @@ namespace LostAndFound.Cases
             if (currentCase == null)
                 return;
 
-            // The client is intentionally larger than before. Their lower body
-            // extends behind the foreground desk and is clipped at the desk edge,
-            // so the PNG feels like a person standing in the room rather than a
-            // small sticker pasted on top of the background.
-            Rect clientRect = R(165, 255, 575, 745, scale);
-            float deskCutoffY = R(0, 865, 1, 1, scale).y;
+            // Place visitors slightly lower and extend the portrait under the
+            // counter. The foreground desk is drawn AFTER the visitor, rather
+            // than using an abrupt clipping boundary.
+            Rect clientRect = R(165, 270, 585, 810, scale);
+            float deskCutoffY = Screen.height;
 
             GUI.BeginGroup(new Rect(0f, 0f, Screen.width, deskCutoffY));
 
@@ -827,6 +829,57 @@ namespace LostAndFound.Cases
             }
 
             GUI.EndGroup();
+        }
+
+        /// <summary>
+        /// The desk is part of the office background image. Re-render only
+        /// its bottom portion over the visitor, using the exact same UV crop
+        /// as the full-screen ScaleAndCrop background. This avoids a second
+        /// manually painted desk and works on different screen aspect ratios.
+        /// </summary>
+        private void DrawForegroundDesk(float scale)
+        {
+            if (officeBackground == null)
+            {
+                // Fallback office has a procedural desk, so redraw that desk.
+                GUI.DrawTexture(R(0, 795, 1920, 285, scale), deskTexture);
+                GUI.DrawTexture(R(0, 790, 1920, 18, scale), deskEdgeTexture);
+                return;
+            }
+
+            float screenWidth = Screen.width;
+            float screenHeight = Screen.height;
+            if (screenWidth <= 0f || screenHeight <= 0f)
+                return;
+
+            // In the office artwork, the front counter starts near Y=850
+            // of the 1920x1080 design. Characters continue behind it.
+            float counterTop = Mathf.Clamp(
+                R(0, 850, 1, 1, scale).y, 0f, screenHeight);
+            float foregroundHeight = screenHeight - counterTop;
+            if (foregroundHeight <= 0f)
+                return;
+
+            float imageAspect = (float)officeBackground.width / officeBackground.height;
+            float screenAspect = screenWidth / screenHeight;
+            Rect uv = new Rect(0f, 0f, 1f, 1f);
+            if (imageAspect > screenAspect)
+            {
+                uv.width = screenAspect / imageAspect;
+                uv.x = (1f - uv.width) * 0.5f;
+            }
+            else if (imageAspect < screenAspect)
+            {
+                uv.height = imageAspect / screenAspect;
+                uv.y = (1f - uv.height) * 0.5f;
+            }
+
+            // Texture UVs start at the bottom, while GUI Y starts at the top.
+            // The bottom segment of the background therefore starts at uv.y.
+            uv.height *= foregroundHeight / screenHeight;
+            GUI.DrawTextureWithTexCoords(
+                new Rect(0f, counterTop, screenWidth, foregroundHeight),
+                officeBackground, uv, true);
         }
 
         private void DrawClientIntro(float scale)
