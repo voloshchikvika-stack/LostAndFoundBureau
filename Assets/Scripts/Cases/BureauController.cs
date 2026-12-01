@@ -852,10 +852,10 @@ namespace LostAndFound.Cases
             if (screenWidth <= 0f || screenHeight <= 0f)
                 return;
 
-            // In the office artwork, the front counter starts near Y=850
+            // In the office artwork, the front counter starts near Y=865
             // of the 1920x1080 design. Characters continue behind it.
             float counterTop = Mathf.Clamp(
-                R(0, 850, 1, 1, scale).y, 0f, screenHeight);
+                R(0, 865, 1, 1, scale).y, 0f, screenHeight);
             float foregroundHeight = screenHeight - counterTop;
             if (foregroundHeight <= 0f)
                 return;
