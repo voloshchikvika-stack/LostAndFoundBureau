@@ -113,8 +113,13 @@ namespace LostAndFound.UI
             AddText("Choose avatar", panel.rectTransform, "Выберите значок профиля", 32,
                 new Vector2(0, 30), new Vector2(1040, 60), ink, FontStyle.Normal);
 
-            Sprite[] pieces = Resources.LoadAll<Sprite>("Match3/Pieces");
-            Texture2D[] textures = Resources.LoadAll<Texture2D>("Match3/Pieces");
+            // The profile uses the same updated tokens as the gameplay board.
+            string[] profilePieceNames =
+            {
+                "New_Tag_Orange",
+                "New_Magnifier_Blue",
+                "New_Key_Green"
+            };
             for (int i = 0; i < 3; i++)
             {
                 int avatarIndex = i;
@@ -129,13 +134,17 @@ namespace LostAndFound.UI
                 Image piece = AddImage("Match 3 piece", inner.rectTransform, Color.white);
                 SetRect(piece.rectTransform, 0, 0, 135, 135);
                 piece.preserveAspect = true;
-                if (i < pieces.Length && pieces[i] != null)
-                    piece.sprite = pieces[i];
-                else if (i < textures.Length && textures[i] != null)
-                    piece.sprite = Sprite.Create(textures[i], new Rect(0,0,textures[i].width,textures[i].height),
-                        new Vector2(.5f,.5f));
-                else
-                    piece.sprite = CreateFallback(i);
+                string iconPath = "Match3/Pieces/" + profilePieceNames[i];
+                Sprite imported = Resources.Load<Sprite>(iconPath);
+                if (imported == null)
+                {
+                    Texture2D image = Resources.Load<Texture2D>(iconPath);
+                    if (image != null)
+                        imported = Sprite.Create(image,
+                            new Rect(0f, 0f, image.width, image.height),
+                            new Vector2(.5f, .5f));
+                }
+                piece.sprite = imported != null ? imported : CreateFallback(i);
 
                 Button choice = card.gameObject.AddComponent<Button>();
                 choice.transition = Selectable.Transition.None;
