@@ -69,7 +69,7 @@ namespace LostAndFound.Match3
             "Следы",
             "Ключ",
             "Карта",
-            "Записка",
+            "Папка",
             "Бирка",
             "Лупа"
         };
@@ -78,12 +78,12 @@ namespace LostAndFound.Match3
         // игра автоматически использует их вместо встроенных временных иконок.
         private readonly string[] pieceResourceNames =
         {
-            "Footprints",
-            "Key",
-            "Map",
-            "Note",
-            "Tag",
-            "Magnifier"
+            "New_Footprints_Purple",
+            "New_Key_Green",
+            "New_Map_Yellow",
+            "New_Folder_Red",
+            "New_Tag_Orange",
+            "New_Magnifier_Blue"
         };
 
         private readonly Color[] palette =
@@ -278,7 +278,21 @@ namespace LostAndFound.Match3
 
             for (int i = 0; i < palette.Length; i++)
             {
-                Sprite customPiece = Resources.Load<Sprite>($"Match3/Pieces/{pieceResourceNames[i]}");
+                string resourcePath = $"Match3/Pieces/{pieceResourceNames[i]}";
+                Sprite customPiece = Resources.Load<Sprite>(resourcePath);
+
+                // Also support PNGs imported as Default textures, so newly
+                // synced artwork works even before Sprite import adjustments.
+                if (customPiece == null)
+                {
+                    Texture2D customTexture = Resources.Load<Texture2D>(resourcePath);
+                    if (customTexture != null)
+                        customPiece = Sprite.Create(
+                            customTexture,
+                            new Rect(0f, 0f, customTexture.width, customTexture.height),
+                            new Vector2(0.5f, 0.5f),
+                            100f);
+                }
 
                 if (customPiece != null)
                 {
